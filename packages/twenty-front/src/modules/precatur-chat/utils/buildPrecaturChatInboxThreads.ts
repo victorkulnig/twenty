@@ -1,3 +1,4 @@
+import { PRECATUR_CHAT_DIRECT_TARGET_OBJECT_NAME } from '@/precatur-chat/constants/PrecaturChatDirectTargetObjectName';
 import { type PrecaturChatInboxThread } from '@/precatur-chat/types/PrecaturChatInboxThread';
 import { type PrecaturChatMessage } from '@/precatur-chat/types/PrecaturChatMessage';
 import { type PrecaturChatReadState } from '@/precatur-chat/types/PrecaturChatReadState';
@@ -63,6 +64,19 @@ export const buildPrecaturChatInboxThreads = ({
       !isOwnMessage &&
       new Date(message.createdAt).getTime() > (lastReadAtByKey.get(key) ?? 0);
 
+    // Conversa direta: as duas pessoas sempre participam dela
+    const directMemberIds: [string, string] | null =
+      message.targetObjectNameSingular ===
+        PRECATUR_CHAT_DIRECT_TARGET_OBJECT_NAME &&
+      isDefined(message.diretaMembroAId) &&
+      isDefined(message.diretaMembroBId)
+        ? [message.diretaMembroAId, message.diretaMembroBId]
+        : null;
+    const isDirectMember =
+      isDefined(directMemberIds) &&
+      isDefined(currentWorkspaceMemberId) &&
+      directMemberIds.includes(currentWorkspaceMemberId);
+
     const existingThread = threadsByKey.get(key);
 
     if (!isDefined(existingThread)) {
@@ -72,7 +86,12 @@ export const buildPrecaturChatInboxThreads = ({
         targetRecordLabel: message.targetRecordLabel ?? 'Registro',
         lastMessage: message,
         unreadCount: isUnread ? 1 : 0,
-        isParticipant: lastReadAtByKey.has(key) || isOwnMessage || isMentioned,
+        isParticipant:
+          lastReadAtByKey.has(key) ||
+          isOwnMessage ||
+          isMentioned ||
+          isDirectMember,
+        directMemberIds,
       });
       continue;
     }

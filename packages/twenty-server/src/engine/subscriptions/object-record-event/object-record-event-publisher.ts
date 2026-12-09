@@ -47,6 +47,7 @@ import { isRecordMatchingRLSRowLevelPermissionPredicate } from 'src/engine/twent
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { parseEventNameOrThrow } from 'src/engine/workspace-event-emitter/utils/parse-event-name';
+import { addPrecaturChatDirectSubscriberFilter } from 'src/modules/precatur-chat/utils/add-precatur-chat-direct-subscriber-filter.util';
 
 @Injectable()
 export class ObjectRecordEventPublisher {
@@ -166,13 +167,19 @@ export class ObjectRecordEventPublisher {
 
     const objectNameSingular = workspaceEventBatch.objectMetadata.nameSingular;
 
-    const subscriberRLSFilter = this.buildSubscriberRLSFilter(
-      streamData.authContext,
-      roleId,
-      workspaceEventBatch.objectMetadata,
-      permissionsContext,
-      flatWorkspaceMemberMaps,
-    );
+    // Precatur: conversa direta do chat só chega a quem participa dela
+    const subscriberRLSFilter = addPrecaturChatDirectSubscriberFilter({
+      subscriberFilter: this.buildSubscriberRLSFilter(
+        streamData.authContext,
+        roleId,
+        workspaceEventBatch.objectMetadata,
+        permissionsContext,
+        flatWorkspaceMemberMaps,
+      ),
+      flatObjectMetadata: workspaceEventBatch.objectMetadata,
+      flatFieldMetadataMaps: permissionsContext.flatFieldMetadataMaps,
+      workspaceMemberId: streamData.authContext.workspaceMemberId ?? null,
+    });
 
     const restrictedFields = objectPermissions.restrictedFields;
 

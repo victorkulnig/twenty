@@ -1,7 +1,15 @@
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type PrecaturChatInboxThread } from '@/precatur-chat/types/PrecaturChatInboxThread';
+import { getPrecaturChatDirectOtherMemberId } from '@/precatur-chat/utils/getPrecaturChatDirectThread';
+import { getPrecaturChatInboxThreadTitle } from '@/precatur-chat/utils/getPrecaturChatInboxThreadTitle';
 import { formatPrecaturChatListDate } from '@/precatur-chat/utils/formatPrecaturChatDay';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
+import { useMemo } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { Avatar } from 'twenty-ui/data-display';
 import { useIcons } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
 
@@ -119,6 +127,21 @@ export const PrecaturChatInboxList = ({
 }: PrecaturChatInboxListProps) => {
   const { objectMetadataItems } = useObjectMetadataItems();
   const { getIcon } = useIcons();
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const currentWorkspaceMembers = useAtomStateValue(
+    currentWorkspaceMembersState,
+  );
+
+  const workspaceMembersById = useMemo(
+    () =>
+      new Map(
+        currentWorkspaceMembers.map((workspaceMember) => [
+          workspaceMember.id,
+          workspaceMember,
+        ]),
+      ),
+    [currentWorkspaceMembers],
+  );
 
   if (threads.length === 0) {
     return <StyledEmpty>Nenhuma conversa por aqui.</StyledEmpty>;
@@ -127,6 +150,19 @@ export const PrecaturChatInboxList = ({
   return (
     <>
       {threads.map((thread) => {
+        const title = getPrecaturChatInboxThreadTitle({
+          thread,
+          currentWorkspaceMemberId: currentWorkspaceMember?.id,
+          workspaceMembersById,
+        });
+        const otherMember = isDefined(thread.directMemberIds)
+          ? workspaceMembersById.get(
+              getPrecaturChatDirectOtherMemberId(
+                thread.directMemberIds,
+                currentWorkspaceMember?.id,
+              ),
+            )
+          : undefined;
         const objectMetadataItem = objectMetadataItems.find(
           (item) => item.nameSingular === thread.targetObjectNameSingular,
         );
@@ -145,14 +181,25 @@ export const PrecaturChatInboxList = ({
             isSelected={thread.key === selectedThreadKey}
             onClick={() => onSelect(thread)}
           >
-            <StyledIcon>
-              <ObjectIcon size={18} />
-            </StyledIcon>
+            {isDefined(thread.directMemberIds) ? (
+              <Avatar
+                avatarUrl={otherMember?.avatarUrl}
+                placeholder={title}
+                placeholderColorSeed={otherMember?.id ?? thread.key}
+                type="rounded"
+                size="xl"
+              />
+            ) : (
+              <StyledIcon>
+                <ObjectIcon size={18} />
+              </StyledIcon>
+            )}
             <StyledContent>
               <StyledTopLine>
                 <StyledTitle isUnread={thread.unreadCount > 0}>
-                  {objectMetadataItem?.labelSingular ?? 'Registro'}:{' '}
-                  {thread.targetRecordLabel}
+                  {isDefined(thread.directMemberIds)
+                    ? title
+                    : `${objectMetadataItem?.labelSingular ?? 'Registro'}: ${title}`}
                 </StyledTitle>
                 <StyledDate>
                   {formatPrecaturChatListDate(

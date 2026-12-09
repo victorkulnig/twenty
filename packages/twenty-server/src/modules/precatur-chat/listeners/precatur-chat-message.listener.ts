@@ -10,7 +10,10 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
-import { PRECATUR_CHAT_MESSAGE_OBJECT_NAME } from 'src/modules/precatur-chat/constants/precatur-chat-object-names.constant';
+import {
+  PRECATUR_CHAT_DIRECT_TARGET_OBJECT_NAME,
+  PRECATUR_CHAT_MESSAGE_OBJECT_NAME,
+} from 'src/modules/precatur-chat/constants/precatur-chat-object-names.constant';
 import {
   PrecaturChatMentionNotificationJob,
   type PrecaturChatMentionNotificationJobData,
@@ -48,6 +51,15 @@ export class PrecaturChatMessageListener {
 
     for (const event of payload.events) {
       const message = event.properties.after;
+
+      // Conversa direta não tem menção (são só as duas pessoas)
+      if (
+        message.targetObjectNameSingular ===
+        PRECATUR_CHAT_DIRECT_TARGET_OBJECT_NAME
+      ) {
+        continue;
+      }
+
       const mentionedWorkspaceMemberIds = Array.isArray(
         message.mentionedWorkspaceMemberIds,
       )

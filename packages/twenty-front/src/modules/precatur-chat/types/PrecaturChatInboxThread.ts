@@ -8,4 +8,6 @@ export type PrecaturChatInboxThread = PrecaturChatTarget & {
   unreadCount: number;
   // Participa: já abriu, escreveu ou foi mencionado (igual "membro do chat" no Bitrix)
   isParticipant: boolean;
+  // Conversa direta: as duas pessoas, em ordem. null = conversa de registro
+  directMemberIds: [string, string] | null;
 };

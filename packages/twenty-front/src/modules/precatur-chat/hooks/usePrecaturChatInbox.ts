@@ -5,8 +5,8 @@ import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { PRECATUR_CHAT_INBOX_MESSAGE_LIMIT } from '@/precatur-chat/constants/PrecaturChatInboxMessageLimit';
 import { PRECATUR_CHAT_MESSAGE_OBJECT_NAME } from '@/precatur-chat/constants/PrecaturChatMessageObjectName';
 import { PRECATUR_CHAT_READ_STATE_OBJECT_NAME } from '@/precatur-chat/constants/PrecaturChatReadStateObjectName';
-import { PRECATUR_CHAT_MESSAGE_RECORD_GQL_FIELDS } from '@/precatur-chat/constants/PrecaturChatMessageRecordGqlFields';
 import { PRECATUR_CHAT_READ_STATE_RECORD_GQL_FIELDS } from '@/precatur-chat/constants/PrecaturChatReadStateRecordGqlFields';
+import { usePrecaturChatMessageRecordGqlFields } from '@/precatur-chat/hooks/usePrecaturChatMessageRecordGqlFields';
 import { type PrecaturChatMessage } from '@/precatur-chat/types/PrecaturChatMessage';
 import { type PrecaturChatReadState } from '@/precatur-chat/types/PrecaturChatReadState';
 import { buildPrecaturChatInboxThreads } from '@/precatur-chat/utils/buildPrecaturChatInboxThreads';
@@ -31,12 +31,14 @@ export const usePrecaturChatInbox = ({ queryId }: { queryId: string }) => {
     objectNameSingular: PRECATUR_CHAT_READ_STATE_OBJECT_NAME,
   });
 
+  const messageRecordGqlFields = usePrecaturChatMessageRecordGqlFields();
+
   const { records: messages, refetch: refetchMessages } =
     useFindManyRecords<PrecaturChatMessage>({
       objectNameSingular: PRECATUR_CHAT_MESSAGE_OBJECT_NAME,
       orderBy: [{ createdAt: 'DescNullsLast' }],
       limit: PRECATUR_CHAT_INBOX_MESSAGE_LIMIT,
-      recordGqlFields: PRECATUR_CHAT_MESSAGE_RECORD_GQL_FIELDS,
+      recordGqlFields: messageRecordGqlFields,
       fetchPolicy: 'cache-and-network',
     });
 

@@ -110,12 +110,17 @@ type PrecaturChatComposerProps = {
       files: File[];
     },
   ) => Promise<boolean>;
+  // Conversa direta: sem anexo (o arquivo ficaria visível fora da conversa)
+  allowAttachments?: boolean;
+  placeholder?: string;
 };
 
 export const PrecaturChatComposer = ({
   workspaceMembers,
   isSending,
   onSend,
+  allowAttachments = true,
+  placeholder = 'Digite @ para mencionar uma pessoa',
 }: PrecaturChatComposerProps) => {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
@@ -261,29 +266,33 @@ export const PrecaturChatComposer = ({
           ref={textAreaRef}
           rows={1}
           value={text}
-          placeholder="Digite @ para mencionar uma pessoa"
+          placeholder={placeholder}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           onBlur={closeMentionMenu}
           disabled={isSending}
         />
         <StyledToolbar>
-          <StyledIconButton
-            type="button"
-            title="Anexar arquivo"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isSending}
-          >
-            <IconPaperclip size={18} />
-          </StyledIconButton>
-          <input
-            ref={fileInputRef}
-            type="file"
-            aria-label="Anexar arquivo ao chat"
-            multiple
-            hidden
-            onChange={handleFilesSelected}
-          />
+          {allowAttachments && (
+            <>
+              <StyledIconButton
+                type="button"
+                title="Anexar arquivo"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isSending}
+              >
+                <IconPaperclip size={18} />
+              </StyledIconButton>
+              <input
+                ref={fileInputRef}
+                type="file"
+                aria-label="Anexar arquivo ao chat"
+                multiple
+                hidden
+                onChange={handleFilesSelected}
+              />
+            </>
+          )}
           <StyledHint>Enter envia · Shift+Enter quebra linha</StyledHint>
           <StyledIconButton
             type="button"

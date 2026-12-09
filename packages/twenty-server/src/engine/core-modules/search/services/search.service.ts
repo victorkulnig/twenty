@@ -51,6 +51,7 @@ import { GlobalWorkspaceOrmManager } from 'src/engine/twenty-orm/global-workspac
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace.repository';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { resolveRolePermissionConfig } from 'src/engine/twenty-orm/utils/resolve-role-permission-config.util';
+import { restrictPrecaturChatSearchFilter } from 'src/modules/precatur-chat/utils/restrict-precatur-chat-search-filter.util';
 
 type LastRanks = { tsRankCD: number; tsRank: number };
 
@@ -130,7 +131,13 @@ export class SearchService {
                   searchTerms: formatSearchTerms(searchInput, 'and'),
                   searchTermsOr: formatSearchTerms(searchInput, 'or'),
                   limit: limit as number,
-                  filter: filter ?? ({} as ObjectRecordFilter),
+                  // Precatur: esconde a conversa direta de quem não participa
+                  filter: restrictPrecaturChatSearchFilter({
+                    filter: filter ?? ({} as ObjectRecordFilter),
+                    flatObjectMetadata,
+                    flatFieldMetadataMaps,
+                    authContext: context.authContext,
+                  }),
                   after,
                 }),
               };

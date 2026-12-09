@@ -73,6 +73,25 @@ describe('buildPrecaturChatInboxThreads', () => {
     expect(thread.unreadCount).toBe(1);
   });
 
+  it('should treat both people of a direct conversation as participants', () => {
+    const [thread] = buildPrecaturChatInboxThreads({
+      messages: [
+        buildMessage({
+          targetObjectNameSingular: 'conversaDireta',
+          targetRecordId: 'direct-1',
+          diretaMembroAId: ME,
+          diretaMembroBId: OTHER,
+        }),
+      ],
+      myReadStates: [],
+      currentWorkspaceMemberId: ME,
+    });
+
+    expect(thread.directMemberIds).toEqual([ME, OTHER]);
+    expect(thread.isParticipant).toBe(true);
+    expect(thread.unreadCount).toBe(1);
+  });
+
   it('should not report unread for threads I do not take part in', () => {
     const [thread] = buildPrecaturChatInboxThreads({
       messages: [buildMessage({})],
@@ -82,5 +101,6 @@ describe('buildPrecaturChatInboxThreads', () => {
 
     expect(thread.isParticipant).toBe(false);
     expect(thread.unreadCount).toBe(0);
+    expect(thread.directMemberIds).toBeNull();
   });
 });

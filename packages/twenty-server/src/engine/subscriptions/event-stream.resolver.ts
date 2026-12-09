@@ -14,6 +14,7 @@ import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { UserAuthGuard } from 'src/engine/guards/user-auth.guard';
 import { WorkspaceAuthGuard } from 'src/engine/guards/workspace-auth.guard';
@@ -64,6 +65,9 @@ export class EventStreamResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
     @AuthApiKey() apiKey: ApiKeyEntity | undefined,
+    // Precatur: o filtro do tempo real (RLS e conversa direta do chat) precisa
+    // saber quem é o membro; sem isto ele chega sempre vazio
+    @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
   ) {
     const eventStreamChannelId = eventStreamIdToChannelId(eventStreamId);
 
@@ -100,6 +104,7 @@ export class EventStreamResolver {
       authContext: {
         userId: user?.id,
         userWorkspaceId,
+        workspaceMemberId,
         apiKeyId: apiKey?.id,
       },
     });

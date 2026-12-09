@@ -1,8 +1,11 @@
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
+import { PRECATUR_CHAT_DIRECT_MEMBER_A_FIELD_NAME } from '@/precatur-chat/constants/PrecaturChatDirectMemberAFieldName';
+import { PRECATUR_CHAT_DIRECT_MEMBER_B_FIELD_NAME } from '@/precatur-chat/constants/PrecaturChatDirectMemberBFieldName';
 import { PRECATUR_CHAT_MESSAGE_OBJECT_NAME } from '@/precatur-chat/constants/PrecaturChatMessageObjectName';
-import { PRECATUR_CHAT_MESSAGE_RECORD_GQL_FIELDS } from '@/precatur-chat/constants/PrecaturChatMessageRecordGqlFields';
+import { usePrecaturChatMessageRecordGqlFields } from '@/precatur-chat/hooks/usePrecaturChatMessageRecordGqlFields';
 import { type PrecaturChatMessage } from '@/precatur-chat/types/PrecaturChatMessage';
 import { type PrecaturChatTarget } from '@/precatur-chat/types/PrecaturChatTarget';
+import { isDefined } from 'twenty-shared/utils';
 
 const MESSAGE_NAME_MAX_LENGTH = 80;
 
@@ -16,10 +19,17 @@ export const useSendPrecaturChatMessage = ({
   targetObjectNameSingular,
   targetRecordId,
   targetRecordLabel,
-}: PrecaturChatTarget & { targetRecordLabel: string }) => {
+  directMemberIds,
+}: PrecaturChatTarget & {
+  targetRecordLabel: string;
+  // Conversa direta: as duas pessoas em ordem (o servidor confere)
+  directMemberIds?: [string, string] | null;
+}) => {
+  const messageRecordGqlFields = usePrecaturChatMessageRecordGqlFields();
+
   const { createOneRecord, loading } = useCreateOneRecord<PrecaturChatMessage>({
     objectNameSingular: PRECATUR_CHAT_MESSAGE_OBJECT_NAME,
-    recordGqlFields: PRECATUR_CHAT_MESSAGE_RECORD_GQL_FIELDS,
+    recordGqlFields: messageRecordGqlFields,
   });
 
   const sendPrecaturChatMessage = async ({
@@ -38,6 +48,12 @@ export const useSendPrecaturChatMessage = ({
       targetRecordLabel,
       mentionedWorkspaceMemberIds,
       attachmentIds,
+      ...(isDefined(directMemberIds)
+        ? {
+            [PRECATUR_CHAT_DIRECT_MEMBER_A_FIELD_NAME]: directMemberIds[0],
+            [PRECATUR_CHAT_DIRECT_MEMBER_B_FIELD_NAME]: directMemberIds[1],
+          }
+        : {}),
     });
   };
 

@@ -8,10 +8,11 @@ import { usePrecaturChatReadStates } from '@/precatur-chat/hooks/usePrecaturChat
 import { useSendPrecaturChatMessage } from '@/precatur-chat/hooks/useSendPrecaturChatMessage';
 import { useUploadPrecaturChatAttachment } from '@/precatur-chat/hooks/useUploadPrecaturChatAttachment';
 import { type PrecaturChatTarget } from '@/precatur-chat/types/PrecaturChatTarget';
+import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useSnackBar } from '@/ui/feedback/snack-bar-manager/hooks/useSnackBar';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
 
@@ -27,14 +28,22 @@ const StyledThread = styled.div`
 
 type PrecaturChatThreadProps = PrecaturChatTarget & {
   targetRecordLabel: string;
+  // Conversa direta: as duas pessoas em ordem. Sem menção e sem anexo.
+  directMemberIds?: [string, string] | null;
+  emptyStateText?: ReactNode;
 };
+
+const NO_MENTIONABLE_MEMBERS: PartialWorkspaceMember[] = [];
 
 export const PrecaturChatThread = ({
   targetObjectNameSingular,
   targetRecordId,
   targetRecordLabel,
+  directMemberIds = null,
+  emptyStateText,
 }: PrecaturChatThreadProps) => {
   const target = { targetObjectNameSingular, targetRecordId };
+  const isDirect = isDefined(directMemberIds);
 
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMembers = useAtomStateValue(
@@ -83,6 +92,7 @@ export const PrecaturChatThread = ({
   const { sendPrecaturChatMessage } = useSendPrecaturChatMessage({
     ...target,
     targetRecordLabel,
+    directMemberIds,
   });
   const { uploadPrecaturChatAttachment } = useUploadPrecaturChatAttachment();
   const { enqueueErrorSnackBar } = useSnackBar();
@@ -138,11 +148,16 @@ export const PrecaturChatThread = ({
         workspaceMembersById={workspaceMembersById}
         currentWorkspaceMemberId={currentWorkspaceMember?.id}
         targetRecordLabel={targetRecordLabel}
+        emptyStateText={emptyStateText}
       />
       <PrecaturChatComposer
-        workspaceMembers={mentionableMembers}
+        workspaceMembers={
+          isDirect ? NO_MENTIONABLE_MEMBERS : mentionableMembers
+        }
         isSending={isSending}
         onSend={handleSend}
+        allowAttachments={!isDirect}
+        placeholder={isDirect ? 'Escreva uma mensagem' : undefined}
       />
     </StyledThread>
   );

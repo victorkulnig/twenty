@@ -6,7 +6,9 @@
 // Idempotente: pode rodar de novo sem duplicar objetos, campos, permissões ou abas.
 //
 // O que faz:
-//   1. Cria os objetos custom `mensagemChat` (mensagens) e `leituraChat` (quem leu até quando)
+//   1. Cria os objetos custom `mensagemChat` (mensagens) e `leituraChat` (quem leu até quando),
+//      incluindo os campos da conversa direta (diretaMembroAId/diretaMembroBId). Rode ANTES de
+//      subir o front/servidor com a conversa direta: sem os campos ela só fica escondida.
 //   2. Libera leitura/escrita nesses dois objetos para todas as roles que não editam tudo
 //      (as roles por setor só editam o próprio objeto; sem isso ninguém consegue mandar mensagem)
 //      e soma as flags UPLOAD_FILE/DOWNLOAD_FILE (sem elas não dá para anexar arquivo)
@@ -45,6 +47,10 @@ const OBJECTS = [
       ['targetRecordLabel', 'Registro', 'TEXT'],
       ['mentionedWorkspaceMemberIds', 'Mencionados', 'RAW_JSON'],
       ['attachmentIds', 'Anexos', 'RAW_JSON'],
+      // Conversa direta (Bate-papos > Nova conversa): as duas pessoas, em
+      // ordem. O servidor só entrega a conversa a elas.
+      ['diretaMembroAId', 'Conversa direta: membro A', 'UUID'],
+      ['diretaMembroBId', 'Conversa direta: membro B', 'UUID'],
     ],
   },
   {

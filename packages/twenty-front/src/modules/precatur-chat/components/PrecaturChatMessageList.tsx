@@ -9,7 +9,7 @@ import {
 import { getPrecaturChatMemberName } from '@/precatur-chat/utils/getPrecaturChatMemberName';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { styled } from '@linaria/react';
-import { Fragment, useLayoutEffect, useRef } from 'react';
+import { Fragment, type ReactNode, useLayoutEffect, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconCheck } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
@@ -62,6 +62,8 @@ type PrecaturChatMessageListProps = {
   workspaceMembersById: Map<string, PartialWorkspaceMember>;
   currentWorkspaceMemberId: string | undefined;
   targetRecordLabel: string;
+  // Texto da conversa ainda vazia (a conversa direta não discute um registro)
+  emptyStateText?: ReactNode;
 };
 
 export const PrecaturChatMessageList = ({
@@ -71,6 +73,7 @@ export const PrecaturChatMessageList = ({
   workspaceMembersById,
   currentWorkspaceMemberId,
   targetRecordLabel,
+  emptyStateText,
 }: PrecaturChatMessageListProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMessageId = messages.at(-1)?.id;
@@ -89,9 +92,13 @@ export const PrecaturChatMessageList = ({
     return (
       <StyledScroll ref={scrollRef}>
         <StyledEmpty>
-          Este bate-papo foi criado para discutir {targetRecordLabel}.
-          <br />
-          Digite @ para mencionar alguém.
+          {emptyStateText ?? (
+            <>
+              Este bate-papo foi criado para discutir {targetRecordLabel}.
+              <br />
+              Digite @ para mencionar alguém.
+            </>
+          )}
         </StyledEmpty>
       </StyledScroll>
     );
